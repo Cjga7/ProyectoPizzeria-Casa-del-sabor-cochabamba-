@@ -18,6 +18,7 @@
                     <tr>
                         <th>Nombre</th>
                         <th>Correo</th>
+                        <th>Rol(es)</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -26,6 +27,11 @@
                         <tr>
                             <td>{{ $usuario->name }}</td>
                             <td>{{ $usuario->email }}</td>
+                            <td>
+                                @foreach($usuario->roles as $rol)
+                                    <span class="badge bg-info text-dark">{{ $rol->name }}</span>
+                                @endforeach
+                            </td>
                             <td>
                                 <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-primary">Editar</a>
                                 <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Eliminar este usuario?')">

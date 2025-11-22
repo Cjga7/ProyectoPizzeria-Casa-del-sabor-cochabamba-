@@ -6,6 +6,13 @@ use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
+use App\Models\Pedido;
+use App\Models\Cliente;
+use App\Models\Producto;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+
 
 class HomeController extends Controller
 {
@@ -25,12 +32,48 @@ class HomeController extends Controller
      * @return \Illuminate\Contracts\Support\Renderable
      */
     public function index(Request $request)
-    {
-        if (view()->exists($request->path())) {
-            return view($request->path());
-        }
-        return abort(404);
-    }
+{
+    $ventasPorMes = \DB::table('pedidos')
+        ->selectRaw("YEAR(fecha_hora) as anio, MONTH(fecha_hora) as mes_num, SUM(total) as total")
+        ->where('estado', '!=', 'cancelado')
+        ->groupBy('anio', 'mes_num')
+        ->orderBy('anio')
+        ->orderBy('mes_num')
+        ->get();
+
+    // Formatear mes con Carbon para idioma actual
+    $ventasPorMes->transform(function ($item) {
+        $fecha = Carbon::createFromDate($item->anio, $item->mes_num, 1);
+        $item->mes = $fecha->locale(app()->getLocale())->isoFormat('MMMM YYYY');
+        return $item;
+    });
+
+    $ventasMesLabels = $ventasPorMes->pluck('mes');
+    $ventasMesData = $ventasPorMes->pluck('total');
+
+    $totalVentas = Pedido::where('estado', '!=', 'cancelado')->sum('total');
+    $totalPedidos = Pedido::where('estado', '!=', 'cancelado')->count();
+    $totalClientes = Cliente::count();
+    $totalProductos = Producto::count();
+
+    $ultimoPedido = Pedido::where('estado', '!=', 'cancelado')->latest('fecha_hora')->first();
+    $ultimoCliente = Cliente::latest('created_at')->first();
+    $ultimoProducto = Producto::latest('created_at')->first();
+
+    return view('index', compact(
+        'totalVentas',
+        'totalPedidos',
+        'totalClientes',
+        'totalProductos',
+        'ultimoPedido',
+        'ultimoCliente',
+        'ultimoProducto',
+        'ventasMesLabels',
+        'ventasMesData'
+    ));
+}
+
+
 
     public function root()
     {

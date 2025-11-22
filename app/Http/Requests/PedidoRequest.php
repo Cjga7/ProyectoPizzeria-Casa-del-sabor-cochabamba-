@@ -17,9 +17,11 @@ class PedidoRequest extends FormRequest
             'cliente_id' => 'nullable|exists:clientes,id',
             'mesa_id'    => 'required|exists:mesas,id',
             'usuario_id' => 'required|exists:users,id',
-            'estado'     => 'required|string|in:pendiente,servido,cancelado',
+            'estado'     => 'required|string|in:pendiente,finalizado',
             'productos'  => 'required|array|min:1',
-            'productos.*.producto_id' => 'required|exists:productos,id',
+            'productos.*.sabor1' => 'required|exists:productos,id',
+            'productos.*.sabor2' => 'nullable|exists:productos,id',
+
             'productos.*.cantidad'    => 'required|integer|min:1',
         ];
     }

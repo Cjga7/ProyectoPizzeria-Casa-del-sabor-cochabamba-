@@ -14,7 +14,10 @@ class Pedido extends Model
         'mesa_id',
         'usuario_id',
         'estado',
-        'total', // Asegúrate de que el total se pueda asignar
+        'total',
+        'fecha_hora', 
+        'caja_id',
+         'numero',
     ];
 
     public function cliente()
@@ -46,10 +49,12 @@ public function comprobante()
 {
     return $this->hasOne(Comprobante::class);
 }
-public function detallePedidos()
+
+public function caja()
 {
-    return $this->hasMany(DetallePedido::class);
+    return $this->belongsTo(Caja::class);
 }
+
 
 
 }

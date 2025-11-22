@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class UsuarioController extends Controller
 {
@@ -16,47 +17,57 @@ class UsuarioController extends Controller
 
     public function create()
     {
-        return view('usuarios.create');
+        $roles = Role::all();
+        return view('usuarios.create', compact('roles'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
-            'password' => 'required|min:6',
+            'password' => 'required|string|min:6|confirmed',
+            'roles' => 'required|array',
         ]);
 
-        User::create([
+        $usuario = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        // Asignar roles
+        $usuario->assignRole($request->roles);
 
         return redirect()->route('usuarios.index')->with('success', 'Usuario creado con éxito.');
     }
 
     public function edit(User $usuario)
     {
-        return view('usuarios.edit', compact('usuario'));
+        $roles = Role::all();
+        return view('usuarios.edit', compact('usuario', 'roles'));
     }
 
     public function update(Request $request, User $usuario)
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $usuario->id,
             'password' => 'nullable|min:6',
+            'roles' => 'required|array',
         ]);
 
         $usuario->name = $request->name;
         $usuario->email = $request->email;
 
-        if ($request->password) {
+        if ($request->filled('password')) {
             $usuario->password = Hash::make($request->password);
         }
 
         $usuario->save();
+
+        // Sincronizar roles
+        $usuario->syncRoles($request->roles);
 
         return redirect()->route('usuarios.index')->with('success', 'Usuario actualizado.');
     }

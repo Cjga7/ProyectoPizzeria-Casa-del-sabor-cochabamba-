@@ -29,7 +29,7 @@
                         style="border-collapse: collapse; border-spacing: 0; width: 100%;">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>Comprobante</th>
                                 <th>Pedido</th>
                                 <th>Tipo de Comprobante</th>
                                 <th>Total (Bs)</th>
@@ -40,8 +40,9 @@
                         <tbody>
                             @foreach ($comprobantes as $comp)
                                 <tr>
-                                    <td>{{ $comp->id }}</td>
-                                    <td>#{{ $comp->pedido->id }}</td>
+                                    <!-- Mostramos el mismo número que el pedido -->
+                                    <td>Comp. #{{ $comp->pedido->numero }}</td>
+                                    <td>Pedido #{{ $comp->pedido->numero }}</td>
                                     <td>{{ $comp->tipo_comprobante }}</td>
                                     <td>{{ number_format($comp->total, 2) }}</td>
                                     <td>{{ $comp->created_at->format('d/m/Y H:i') }}</td>
@@ -49,15 +50,10 @@
                                         <a href="{{ route('comprobantes.show', $comp->id) }}"
                                             class="btn btn-info btn-sm">Ver</a>
 
-                                        <a href="{{ route('comprobantes.ticket', $comp->id) }}" target="_blank"
-                                            class="btn btn-secondary btn-sm">
-                                            Ticket
+                                        <a href="{{ route('comprobantes.ticket.html', $comp->id) }}" target="_blank"
+                                            class="btn btn-dark btn-sm">
+                                            Imprimir 
                                         </a>
-                                        <a href="{{ route('comprobantes.preview', $comp->id) }}"
-                                            class="btn btn-outline-secondary btn-sm">
-                                            Vista previa
-                                        </a>
-
 
                                         <form action="{{ route('comprobantes.destroy', $comp->id) }}" method="POST"
                                             style="display:inline;">
@@ -67,7 +63,6 @@
                                                 onclick="return confirm('¿Estás seguro de eliminar este comprobante?');">Eliminar</button>
                                         </form>
                                     </td>
-
                                 </tr>
                             @endforeach
                         </tbody>

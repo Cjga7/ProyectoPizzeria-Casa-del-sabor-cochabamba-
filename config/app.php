@@ -67,7 +67,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+  'timezone' => 'America/La_Paz',
 
     /*
     |--------------------------------------------------------------------------
@@ -189,6 +189,8 @@ return [
     */
 
     'aliases' => [
+
+        'PDF' => Barryvdh\DomPDF\Facade\Pdf::class,
 
         'App' => Illuminate\Support\Facades\App::class,
         'Arr' => Illuminate\Support\Arr::class,

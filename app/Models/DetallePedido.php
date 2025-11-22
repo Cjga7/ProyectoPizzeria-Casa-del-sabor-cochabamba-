@@ -15,6 +15,7 @@ class DetallePedido extends Model
         'cantidad',
         'precio', // Añadido
         'total',  // Añadido
+        'descripcion',
     ];
 
     public function pedido()

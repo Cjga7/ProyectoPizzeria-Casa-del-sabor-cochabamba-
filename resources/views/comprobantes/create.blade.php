@@ -19,10 +19,19 @@
 
                         <div class="mb-3">
                             <label for="pedido_id" class="form-label">Pedido</label>
-                            <select class="form-select" name="pedido_id" required>
+                            <select class="form-select" name="pedido_id" id="pedido_id" required>
                                 <option value="">Seleccione un pedido</option>
                                 @foreach ($pedidos as $pedido)
-                                    <option value="{{ $pedido->id }}">Pedido #{{ $pedido->id }} - Mesa {{ $pedido->mesa->numero }}</option>
+                                    <option value="{{ $pedido->id }}"
+                                        data-total="{{ $pedido->detalles->sum(fn($d) => $d->cantidad * $d->precio) }}">
+                                        Pedido #{{ $pedido->numero }}
+                                        - Mesa {{ $pedido->mesa->numero }}
+                                        @if($pedido->cliente)
+                                            - Cliente: {{ $pedido->cliente->nombres }}
+                                        @else
+                                            - Cliente: <em>Sin nombre</em>
+                                        @endif
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -37,8 +46,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="total" class="form-label">Total (Bs)</label>
-                            <input type="number" step="0.01" name="total" class="form-control" required>
+                            <label class="form-label">Total del Pedido (Bs)</label>
+                            <input type="text" class="form-control" id="total_mostrado" disabled>
                         </div>
 
                         <button type="submit" class="btn btn-success">Guardar Comprobante</button>
@@ -48,4 +57,12 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('pedido_id').addEventListener('change', function () {
+            const selected = this.options[this.selectedIndex];
+            const total = selected.getAttribute('data-total');
+            document.getElementById('total_mostrado').value = total ? parseFloat(total).toFixed(2) : '';
+        });
+    </script>
 @endsection
